@@ -136,7 +136,7 @@ fn resize_window(app: tauri::AppHandle, height: f64) -> Result<(), String> {
         .get_webview_window("main")
         .ok_or_else(|| "主窗口不存在".to_string())?;
     window
-        .set_size(LogicalSize::new(430.0, height.clamp(250.0, 680.0)))
+        .set_size(LogicalSize::new(440.0, height.clamp(260.0, 680.0)))
         .map_err(|error| error.to_string())?;
     // 高度变化后重新贴到右下角，始终与任务栏时钟保持固定间距。
     place_near_taskbar(&window);
@@ -170,7 +170,7 @@ pub fn run() {
                 place_taskbar_overlay(&window);
                 let _ = window.show();
             }
-            let show = MenuItemBuilder::with_id("show", "显示看盘").build(app)?;
+            let show = MenuItemBuilder::with_id("show", "显示币安盯盘").build(app)?;
             let quit = MenuItemBuilder::with_id("quit", "退出").build(app)?;
             let menu = MenuBuilder::new(app).items(&[&show, &quit]).build()?;
 
