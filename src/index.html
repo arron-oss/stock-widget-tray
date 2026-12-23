@@ -4,36 +4,106 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <title>自选 · 小窗看盘</title>
+    <title>币安 · 实时盯盘</title>
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/main.js" defer></script>
   </head>
-  <body>
+  <body data-scheme="crypto">
     <main class="app-shell">
       <header class="titlebar">
         <div class="brand" data-tauri-drag-region>
           <span class="brand-mark" aria-hidden="true">
             <img src="/analytics-graph-stock.svg" alt="" />
           </span>
-          <span data-tauri-drag-region>自选看盘</span>
+          <span data-tauri-drag-region>币安盯盘</span>
         </div>
         <div class="titlebar-meta">
-          <span class="market-state" id="marketState" data-state="closed">收盘</span>
-          <span class="auction-state" id="auctionState" hidden></span>
-          <span class="beijing-clock" id="beijingTime">北京时间 --:--:--</span>
+          <span class="beijing-clock" id="beijingTime">--:--:--</span>
           <div class="connection" id="connection" data-state="pending">
-          <span class="connection-dot"></span>
-          <span id="connectionText">连接中</span>
+            <span class="connection-dot"></span>
+            <span id="connectionText">连接中</span>
           </div>
         </div>
+        <button class="icon-button" id="refreshButton" title="手动同步仓位" aria-label="手动同步仓位">↻</button>
+        <button class="icon-button" id="settingsButton" title="API 与显示设置" aria-label="API 与显示设置">⚙</button>
         <button class="icon-button" id="hideButton" title="收进托盘" aria-label="收进托盘">−</button>
       </header>
 
-      <section class="watch-panel" id="watchlistView">
-        <div class="stock-list" id="stockList"></div>
+      <section class="account-bar" id="accountBar">
+        <div class="account-pnl-block">
+          <span class="account-label">未实现盈亏 (USDT)</span>
+          <strong class="account-pnl" id="totalUpnl">--</strong>
+        </div>
+        <div class="account-stats">
+          <div><span>钱包</span><b id="walletBal">--</b></div>
+          <div><span>净值</span><b id="marginBal">--</b></div>
+          <div><span>可用</span><b id="availBal">--</b></div>
+        </div>
+      </section>
+
+      <div class="status-banner" id="statusBanner" hidden></div>
+
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn is-active" id="tabPositions" data-tab="positions" role="tab" aria-selected="true">
+          持仓 <span class="tab-count" id="posCount">0</span>
+        </button>
+        <button class="tab-btn" id="tabWatchlist" data-tab="watchlist" role="tab" aria-selected="false">
+          自选 <span class="tab-count" id="watchCount">0</span>
+        </button>
+      </nav>
+
+      <section class="panel" id="positionsView">
+        <div class="card-list" id="positionList"></div>
+      </section>
+
+      <section class="panel" id="watchlistView" hidden>
+        <div class="card-list" id="watchList"></div>
         <form class="quick-add" id="addForm">
-          <input id="symbolInput" inputmode="numeric" maxlength="6" placeholder="输入代码添加自选" autocomplete="off" />
+          <input id="symbolInput" placeholder="输入合约代码，如 BTC / SOXL / ETHUSDT" autocomplete="off" />
           <button type="submit">加入</button>
+        </form>
+      </section>
+
+      <section class="settings-drawer" id="settingsView" hidden>
+        <div class="settings-head">
+          <strong>连接与显示设置</strong>
+          <button class="mini-btn" id="closeSettingsBtn" type="button">返回</button>
+        </div>
+        <form class="settings-form" id="settingsForm">
+          <label class="field">
+            <span>Binance API Key（建议仅开只读权限）</span>
+            <input id="cfgApiKey" type="text" placeholder="留空则保留现有 Key" autocomplete="off" spellcheck="false" />
+            <small id="cfgApiKeyHint"></small>
+          </label>
+          <label class="field">
+            <span>Binance API Secret</span>
+            <input id="cfgApiSecret" type="password" placeholder="留空则保留现有 Secret" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>HTTP 代理地址（Clash Verge 默认 7897）</span>
+            <input id="cfgProxy" type="text" placeholder="http://127.0.0.1:7897" autocomplete="off" spellcheck="false" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>涨跌配色</span>
+              <select id="cfgColorScheme">
+                <option value="crypto">币圈（绿涨红跌）</option>
+                <option value="cn">A股（红涨绿跌）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>任务栏浮层</span>
+              <select id="cfgOverlayMode">
+                <option value="total_pnl">账户总浮盈</option>
+                <option value="top_pos">最大持仓</option>
+                <option value="watchlist">首条自选价</option>
+              </select>
+            </label>
+          </div>
+          <div class="settings-actions">
+            <span class="config-path" id="cfgPathHint"></span>
+            <button class="save-btn" type="submit">保存并应用</button>
+          </div>
         </form>
       </section>
     </main>
